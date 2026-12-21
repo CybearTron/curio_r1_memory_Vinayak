@@ -1,0 +1,18 @@
+{
+  "demo": "4_conflict",
+  "input": {
+    "id": "q3_conflict",
+    "situation": {
+      "location_type": "hallway",
+      "visible": [
+        "plant",
+        "doorway"
+      ],
+      "mission": "find cup"
+    },
+    "note": "Prior exp_001 says go north. The current-run example shows north from L1 failed (door_locked)."
+  },
+  "output": null,
+  "status": "not_implemented",
+  "note": ""
+}

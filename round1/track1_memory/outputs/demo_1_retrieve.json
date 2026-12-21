@@ -1,0 +1,17 @@
+{
+  "demo": "1_retrieve",
+  "input": {
+    "id": "q1_retrieve",
+    "situation": {
+      "location_type": "dining_room",
+      "visible": [
+        "dining_table",
+        "cup"
+      ],
+      "mission": "find cup next to saucer"
+    }
+  },
+  "output": null,
+  "status": "not_implemented",
+  "note": "retrieve: score prior experiences against the situation"
+}

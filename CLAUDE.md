@@ -1,0 +1,5 @@
+- I am a complete beginner. Explain things in plain words, short sentences.
+- Do ONE small thing at a time. Don't rewrite big parts without asking.
+- Never open or read anything in layouts/ (it is the hidden map).
+- After every change, run: python round1/track1_memory/starter/run_demos.py and show me the result.
+- Tell me what you changed and why, in 3 lines.

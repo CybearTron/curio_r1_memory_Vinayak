@@ -1,0 +1,15 @@
+{
+  "demo": "7_door_now",
+  "input": {
+    "id": "q6_door_now",
+    "situation": {
+      "location_type": "hallway",
+      "location_id": "L1",
+      "mission": "find cup"
+    },
+    "note": "Use current_run_door_changes.jsonl. North from L1 was locked (step 2), worked (step 6), then locked again (step 9). What does your memory say about that door now, and what history does it keep?"
+  },
+  "output": null,
+  "status": "not_implemented",
+  "note": ""
+}
