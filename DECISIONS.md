@@ -11,3 +11,9 @@ Copy this to `DECISIONS.md`. Add an entry for each important technical decision.
 - Chose:
 - Why:
 - Considered and rejected:
+
+## Rule: mission words alone can't make a match
+- Chose: drop any note where room and objects both score 0.
+- Why: a long shared mission can score 6 on its own (e.g. exp_014), passing the cut-off of 5
+  even when the room and objects are unrelated.
+- Considered and rejected: just raising the cut-off, because that would also drop good weak matches.

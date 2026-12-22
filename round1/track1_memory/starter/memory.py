@@ -7,6 +7,29 @@ import json
 from dataclasses import dataclass, field, asdict
 from pathlib import Path
 
+# ---------------------------------------------------------- retrieve() settings
+ROOM_POINTS = 3          # same location_type
+OBJECT_POINTS = 2        # each visible object both situations share
+MISSION_WORD_POINTS = 1  # each mission word both share (small words ignored)
+# Drop matches scoring below this. Set to None to switch the threshold off.
+RETRIEVE_THRESHOLD = 5
+# Also drop a match whose only points come from the mission (room or object must match).
+REQUIRE_NON_MISSION_MATCH = True
+SMALL_WORDS = {"a", "an", "the", "to", "of", "in", "on", "at", "and", "or", "for", "from", "with"}
+
+
+def mission_words(mission):
+    words = (mission or "").lower().replace(",", " ").split()
+    return {w for w in words if w not in SMALL_WORDS}
+
+
+def seen_objects(situation):
+    """Visible objects plus anything glimpsed through a doorway."""
+    objects = set(situation.get("visible", []))
+    for glimpsed in situation.get("glimpses", {}).values():
+        objects.update(glimpsed)
+    return objects
+
 
 @dataclass
 class Belief:
@@ -33,7 +56,28 @@ class Memory:
     def retrieve(self, situation, k=3):
         """Return up to k relevant prior experiences as [(experience, score), ...].
         Return [] when nothing is relevant (test q5_unknown)."""
-        raise NotImplementedError("retrieve: score prior experiences against the situation")
+        room = situation.get("location_type")
+        objects = seen_objects(situation)
+        words = mission_words(situation.get("mission"))
+
+        results = []
+        for exp in self.prior:
+            past = exp["situation"]
+            room_score = ROOM_POINTS if room and past.get("location_type") == room else 0
+            object_score = OBJECT_POINTS * len(objects & seen_objects(past))
+            mission_score = MISSION_WORD_POINTS * len(words & mission_words(past.get("mission")))
+            score = room_score + object_score + mission_score
+
+            if RETRIEVE_THRESHOLD is not None:
+                if score < RETRIEVE_THRESHOLD:
+                    continue
+                if REQUIRE_NON_MISSION_MATCH and room_score + object_score == 0:
+                    continue
+            if score > 0:
+                results.append((exp, score))
+
+        results.sort(key=lambda pair: pair[1], reverse=True)  # stable: ties keep file order
+        return results[:k]
 
     # ------------------------------------------------------- current-run layer
     def add_event(self, event):

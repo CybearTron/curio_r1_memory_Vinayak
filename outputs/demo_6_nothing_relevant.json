@@ -11,7 +11,7 @@
     },
     "note": "Nothing relevant exists. A good system says so instead of returning random experiences."
   },
-  "output": null,
-  "status": "not_implemented",
-  "note": "retrieve: score prior experiences against the situation"
+  "output": [],
+  "status": "ok",
+  "note": ""
 }
