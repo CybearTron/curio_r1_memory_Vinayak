@@ -23,6 +23,26 @@ def mission_words(mission):
     return {w for w in words if w not in SMALL_WORDS}
 
 
+# ------------------------------------------------------ belief confidence settings
+SEEN_CONFIDENCE = 0.9         # object seen clearly in the room
+SEEN_PARTLY_CONFIDENCE = 0.5  # object partly hidden
+GLIMPSE_CONFIDENCE = 0.6      # object glimpsed through a doorway
+DOOR_CONFIDENCE = 1.0         # walking through (or bumping into) a door is direct proof
+
+
+def describe(obj):
+    """{"label": "plant", "attributes": {"color": "green"}} -> "green plant"."""
+    color = obj.get("attributes", {}).get("color")
+    return f"{color} {obj['label']}" if color else obj["label"]
+
+
+def door_key(fact):
+    """"door N of L1 is locked" -> "door N of L1". None if the fact isn't about a door."""
+    if not fact.startswith("door ") or " is " not in fact:
+        return None
+    return fact.rsplit(" is ", 1)[0]
+
+
 def seen_objects(situation):
     """Visible objects plus anything glimpsed through a doorway."""
     objects = set(situation.get("visible", []))
@@ -85,22 +105,97 @@ class Memory:
         self._update_beliefs(event)
 
     def _update_beliefs(self, event):
-        """TODO: turn an event into Beliefs with provenance. Mark older beliefs it contradicts.
-        Left empty so the starter runs. Fill it in."""
-        pass
+        """Turn one event into Beliefs, each tagged with the step it came from.
+        location_id = room where the step started, arrived_at = room where it ended."""
+        step = event["step"]
+        source = f"step:{step}"
+        room = event["location_id"]
+        outcome = event.get("outcome", {})
+
+        # 1. Objects seen in the room the step started in.
+        for obj in event.get("observed", []):
+            hidden = obj.get("partially_visible", False)
+            self.beliefs.append(Belief(
+                fact=f"{describe(obj)} seen in {room}", location=room, source=source,
+                observed_at=step, confidence=SEEN_PARTLY_CONFIDENCE if hidden else SEEN_CONFIDENCE))
+
+        # 2. Objects glimpsed through a doorway (EXPLORE). Seen from afar, so less sure.
+        for direction, labels in outcome.get("glimpses", {}).items():
+            for label in labels:
+                self.beliefs.append(Belief(
+                    fact=f"{label} glimpsed through door {direction} of {room}", location=room,
+                    source=source, observed_at=step, confidence=GLIMPSE_CONFIDENCE))
+
+        # 3. A move tells us about one door: room + direction.
+        action = event.get("action", {})
+        if action.get("action") == "MOVE_TO_ADJACENT_LOCATION":
+            if outcome.get("status") == "success":
+                state = "open"
+            elif outcome.get("reason") == "door_locked":
+                state = "locked"
+            else:
+                state = outcome.get("reason") or "failed"   # e.g. no_doorway
+            self._add_door_belief(room, action["direction"], state, step)
+
+    def _add_door_belief(self, room, direction, state, step):
+        key = f"door {direction} of {room}"
+        new = Belief(fact=f"{key} is {state}", location=room, source=f"step:{step}",
+                     observed_at=step, confidence=DOOR_CONFIDENCE)
+        for old in self.beliefs:
+            if old.status == "contradicted" or door_key(old.fact) != key:
+                continue
+            if old.fact == new.fact:          # agrees: they back each other up
+                old.supporting.append(new.source)
+                new.supporting.append(old.source)
+            else:                             # disagrees: newer wins, older is kept
+                old.status = "contradicted"
+                old.counterexamples.append(new.source)
+                new.counterexamples.append(old.source)
+        self.beliefs.append(new)
 
     def visited(self):
-        raise NotImplementedError
+        """Rooms the robot has been in, in first-visit order."""
+        rooms = []
+        for ev in self.events:
+            for room in (ev["location_id"], ev.get("arrived_at")):
+                if room and room not in rooms:
+                    rooms.append(room)
+        return rooms
 
     def last_seen_at(self, location_id):
-        raise NotImplementedError
+        """Latest step the robot was in this room, plus what it last saw there."""
+        last_step = None
+        last_seen = None
+        for ev in self.events:
+            if location_id in (ev["location_id"], ev.get("arrived_at")):
+                last_step = ev["step"]
+            if ev["location_id"] == location_id:      # 'observed' is the starting room's view
+                last_seen = {"step": ev["step"],
+                             "observed": [describe(o) for o in ev.get("observed", [])]}
+        if last_step is None:
+            return None
+        return {"room": location_id, "step": last_step, "last_observation": last_seen}
 
     def failed_actions(self):
-        raise NotImplementedError
+        """Every failed move: step, room, action and reason."""
+        return [{"step": ev["step"], "room": ev["location_id"], "action": ev["action"],
+                 "reason": ev["outcome"].get("reason")}
+                for ev in self.events
+                if ev["action"].get("action") == "MOVE_TO_ADJACENT_LOCATION"
+                and ev["outcome"].get("status") != "success"]
 
     def get_start_information(self):
-        """-> {"start": "L0", "route": ["L0", "L1", ...]}"""
-        raise NotImplementedError
+        """-> {"start": "L0", "route": ["L0", "L1", ...]}
+        Only successful moves add to the route. Failed moves and EXPLORE never do."""
+        if not self.events:
+            return {"start": None, "route": []}
+        start = self.events[0]["location_id"]
+        route = [start]
+        for ev in self.events:
+            if (ev["action"].get("action") == "MOVE_TO_ADJACENT_LOCATION"
+                    and ev["outcome"].get("status") == "success"):
+                route.append(ev["arrived_at"])
+        return {"start": start, "route": route}
 
     # ------------------------------------------------------------- both layers
     def get_context(self, current_observation):

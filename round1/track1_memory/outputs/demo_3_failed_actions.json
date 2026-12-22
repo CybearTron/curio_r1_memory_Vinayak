@@ -1,7 +1,17 @@
 {
   "demo": "3_failed_actions",
   "input": "current_run_example.jsonl",
-  "output": null,
-  "status": "not_implemented",
+  "output": [
+    {
+      "step": 4,
+      "room": "L1",
+      "action": {
+        "action": "MOVE_TO_ADJACENT_LOCATION",
+        "direction": "N"
+      },
+      "reason": "door_locked"
+    }
+  ],
+  "status": "ok",
   "note": ""
 }

@@ -17,7 +17,16 @@
     },
     "arrived_at": "L1"
   },
-  "output": null,
-  "status": "not_implemented",
+  "output": {
+    "room": "L1",
+    "step": 12,
+    "last_observation": {
+      "step": 12,
+      "observed": [
+        "plant"
+      ]
+    }
+  },
+  "status": "ok",
   "note": ""
 }
