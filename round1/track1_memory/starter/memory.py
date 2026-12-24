@@ -30,6 +30,9 @@ GLIMPSE_CONFIDENCE = 0.6      # object glimpsed through a doorway
 DOOR_CONFIDENCE = 1.0         # walking through (or bumping into) a door is direct proof
 
 
+OPPOSITE = {"N": "S", "S": "N", "E": "W", "W": "E"}
+
+
 def describe(obj):
     """{"label": "plant", "attributes": {"color": "green"}} -> "green plant"."""
     color = obj.get("attributes", {}).get("color")
@@ -201,7 +204,98 @@ class Memory:
     def get_context(self, current_observation):
         """-> {"prior": [...], "current_run": [...], "conflicts": [...], "unknowns": [...]}
         unknowns: what memory has no evidence about (a curiosity signal)."""
-        raise NotImplementedError
+        room = current_observation.get("location_id")
+
+        # prior: old experiences like this situation. Missing keys just give a weak or empty list.
+        situation = {key: current_observation[key]
+                     for key in ("location_type", "visible", "mission", "glimpses")
+                     if key in current_observation}
+        prior = self.retrieve(situation)
+
+        # current_run: everything believed about this room (doors with history, objects seen, glimpses).
+        here = sorted((b for b in self.beliefs if b.location == room), key=lambda b: b.observed_at)
+        current_run = [asdict(b) for b in here]
+
+        return {"prior": [{"experience": exp, "score": score} for exp, score in prior],
+                "current_run": current_run,
+                "conflicts": self._conflicts(room, prior),
+                "unknowns": self._unknowns(room, current_observation)}
+
+    def _current_door(self, room, direction):
+        """The newest belief about one door, or None if it was never tried."""
+        key = f"door {direction} of {room}"
+        doors = [b for b in self.beliefs if door_key(b.fact) == key]
+        return doors[-1] if doors else None
+
+    def _conflicts(self, room, prior):
+        """Old advice vs this run, both ways:
+        prior moved D and it worked  <->  this run found door D locked/failed
+        prior moved D and it failed  <->  this run found door D open
+        A prior note that agrees with this run is support, not a conflict."""
+        conflicts = []
+        for exp, _score in prior:
+            action = exp["action"]
+            if action.get("action") != "MOVE_TO_ADJACENT_LOCATION":
+                continue
+            door = self._current_door(room, action["direction"])
+            if door is None:
+                continue
+            prior_worked = exp["outcome"] == "success"
+            door_open = door.fact.endswith(" is open")
+            if prior_worked == door_open:
+                continue                                  # they agree
+            conflicts.append({
+                "door": door_key(door.fact),
+                "prior": {"id": exp["id"], "environment": exp["environment"],
+                          "says": f"MOVE {action['direction']} -> {exp['outcome']}: {exp['lesson']}",
+                          "last_seen": exp["last_seen"]},
+                "current_run": {"source": door.source, "says": door.fact, "status": door.status},
+                "newer": "current_run",
+                "why_newer": (f"{door.source} is from this run, which happens after the prior "
+                              f"note was last seen ({exp['last_seen']}) in {exp['environment']}"),
+            })
+        return conflicts
+
+    def _unknowns(self, room, observation):
+        """Exits of this room the robot never tried. Never treated as blocked.
+        Seen exits come from EXPLORE glimpses (and the observation's 'exits', if given).
+        The exit opposite the way the robot came in probably leads back: 'inferred'."""
+        tried = {ev["action"]["direction"] for ev in self.events
+                 if ev["location_id"] == room
+                 and ev["action"].get("action") == "MOVE_TO_ADJACENT_LOCATION"}
+
+        seen = {}   # direction -> {"glimpsed": [...], "source": "step:N"}
+        for ev in self.events:
+            if ev["location_id"] == room:
+                for direction, labels in ev.get("outcome", {}).get("glimpses", {}).items():
+                    seen[direction] = {"glimpsed": labels, "source": f"step:{ev['step']}"}
+        for ex in observation.get("exits", []):
+            direction = ex["direction"] if isinstance(ex, dict) else ex
+            seen.setdefault(direction, {"glimpsed": [], "source": "current observation"})
+
+        came_from = {}   # direction -> (previous room, step)
+        for ev in self.events:
+            if (ev.get("arrived_at") == room and ev["location_id"] != room
+                    and ev["outcome"].get("status") == "success"):
+                came_from[OPPOSITE[ev["action"]["direction"]]] = (ev["location_id"], ev["step"])
+
+        unknowns = []
+        for direction in sorted(set(seen) | set(came_from)):
+            if direction in tried:
+                continue
+            entry = {"exit": f"door {direction} of {room}", "status": "unknown",
+                     "note": "never tried from this room, so not known to be open or blocked"}
+            if direction in seen:
+                entry["glimpsed"] = seen[direction]["glimpsed"]
+                entry["source"] = seen[direction]["source"]
+            if direction in came_from:
+                prev, step = came_from[direction]
+                entry["status"] = "inferred"
+                entry["leads_to"] = prev
+                entry["note"] = (f"probably leads back to {prev}: the robot entered {room} from "
+                                 f"{prev} at step {step}, but never tried this exit from {room}")
+            unknowns.append(entry)
+        return unknowns
 
     def consolidate(self, min_support=3):
         """Turn repeated observations into a cautious lesson (a persistent Belief).

@@ -9,7 +9,123 @@
     },
     "note": "Use current_run_door_changes.jsonl. North from L1 was locked (step 2), worked (step 6), then locked again (step 9). What does your memory say about that door now, and what history does it keep?"
   },
-  "output": null,
-  "status": "not_implemented",
+  "output": {
+    "prior": [],
+    "current_run": [
+      {
+        "fact": "green plant seen in L1",
+        "location": "L1",
+        "source": "step:2",
+        "observed_at": 2,
+        "confidence": 0.9,
+        "status": "known",
+        "kind": "observed",
+        "persistence": "temporary",
+        "supporting": [],
+        "counterexamples": []
+      },
+      {
+        "fact": "door N of L1 is locked",
+        "location": "L1",
+        "source": "step:2",
+        "observed_at": 2,
+        "confidence": 1.0,
+        "status": "contradicted",
+        "kind": "observed",
+        "persistence": "temporary",
+        "supporting": [],
+        "counterexamples": [
+          "step:6"
+        ]
+      },
+      {
+        "fact": "green plant seen in L1",
+        "location": "L1",
+        "source": "step:3",
+        "observed_at": 3,
+        "confidence": 0.9,
+        "status": "known",
+        "kind": "observed",
+        "persistence": "temporary",
+        "supporting": [],
+        "counterexamples": []
+      },
+      {
+        "fact": "door W of L1 is open",
+        "location": "L1",
+        "source": "step:3",
+        "observed_at": 3,
+        "confidence": 1.0,
+        "status": "known",
+        "kind": "observed",
+        "persistence": "temporary",
+        "supporting": [],
+        "counterexamples": []
+      },
+      {
+        "fact": "green plant seen in L1",
+        "location": "L1",
+        "source": "step:6",
+        "observed_at": 6,
+        "confidence": 0.9,
+        "status": "known",
+        "kind": "observed",
+        "persistence": "temporary",
+        "supporting": [],
+        "counterexamples": []
+      },
+      {
+        "fact": "door N of L1 is open",
+        "location": "L1",
+        "source": "step:6",
+        "observed_at": 6,
+        "confidence": 1.0,
+        "status": "contradicted",
+        "kind": "observed",
+        "persistence": "temporary",
+        "supporting": [],
+        "counterexamples": [
+          "step:2",
+          "step:9"
+        ]
+      },
+      {
+        "fact": "green plant seen in L1",
+        "location": "L1",
+        "source": "step:9",
+        "observed_at": 9,
+        "confidence": 0.9,
+        "status": "known",
+        "kind": "observed",
+        "persistence": "temporary",
+        "supporting": [],
+        "counterexamples": []
+      },
+      {
+        "fact": "door N of L1 is locked",
+        "location": "L1",
+        "source": "step:9",
+        "observed_at": 9,
+        "confidence": 1.0,
+        "status": "known",
+        "kind": "observed",
+        "persistence": "temporary",
+        "supporting": [],
+        "counterexamples": [
+          "step:6"
+        ]
+      }
+    ],
+    "conflicts": [],
+    "unknowns": [
+      {
+        "exit": "door S of L1",
+        "status": "inferred",
+        "note": "probably leads back to L0: the robot entered L1 from L0 at step 1, but never tried this exit from L1",
+        "leads_to": "L0"
+      }
+    ]
+  },
+  "status": "ok",
   "note": ""
 }
