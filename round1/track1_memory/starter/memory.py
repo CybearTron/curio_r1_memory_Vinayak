@@ -33,6 +33,7 @@ DOOR_CONFIDENCE = 1.0         # walking through (or bumping into) a door is dire
 
 
 OPPOSITE = {"N": "S", "S": "N", "E": "W", "W": "E"}
+KITCHEN_CUES = {"fridge", "stove", "sink"}   # consolidate(): objects that suggest a kitchen
 
 
 def describe(obj):
@@ -304,8 +305,54 @@ class Memory:
 
     def consolidate(self, min_support=3):
         """Turn repeated observations into a cautious lesson (a persistent Belief).
-        Keep the supporting sources. A counterexample lowers confidence, it doesn't delete."""
-        raise NotImplementedError
+        Keep the supporting sources. A counterexample lowers confidence, it doesn't delete.
+        Each rule names only the cue; supporting and contradicting notes are found by scanning
+        the prior data. Evidence is counted in times_observed, for and against.
+        confidence = (support + 1) / (support + against + 2): starts at 50/50, never reaches 1."""
+        new = []
+        for fact, support, against in (self._kitchen_cue_evidence(), self._cup_saucer_evidence()):
+            s = sum(e["times_observed"] for e in support)
+            c = sum(e["times_observed"] for e in against)
+            if s < min_support:
+                continue
+            new.append(Belief(
+                fact=f"{fact} (support {s}, against {c}; confidence ({s}+1)/({s}+{c}+2))",
+                location=None, source="consolidation",
+                observed_at=max(e["last_seen"] for e in support),
+                confidence=round((s + 1) / (s + c + 2), 2),
+                status="inferred", kind="inferred", persistence="persistent",
+                supporting=[e["id"] for e in support],
+                counterexamples=[e["id"] for e in against]))
+
+        # Re-running replaces the old lessons instead of adding duplicates.
+        rules = {b.fact.split(" (support")[0] for b in new}
+        self.beliefs = [b for b in self.beliefs
+                        if not (b.source == "consolidation" and b.fact.split(" (support")[0] in rules)]
+        self.beliefs.extend(new)
+        return new
+
+    def _kitchen_cue_evidence(self):
+        """Notes that SAW a fridge, stove or sink. Support: the note confirms a kitchen
+        (room type or tag). Against: a cue was seen but the note doesn't confirm a kitchen."""
+        support, against = [], []
+        for exp in self.prior:
+            if not set(exp["situation"].get("visible", [])) & KITCHEN_CUES:
+                continue
+            confirmed = (exp["situation"].get("location_type") == "kitchen" or "kitchen" in exp["tags"])
+            (support if confirmed else against).append(exp)
+        return ("Seeing a fridge, stove or sink means that room is a kitchen", support, against)
+
+    def _cup_saucer_evidence(self):
+        """Notes where 'cup' AND 'saucer' are both in visible ('mug' is not a cup, like retrieve()).
+        Support: the room was a dining room. Against: any other room."""
+        support, against = [], []
+        for exp in self.prior:
+            seen = set(exp["situation"].get("visible", []))
+            if not {"cup", "saucer"} <= seen:
+                continue
+            in_dining = exp["situation"].get("location_type") == "dining_room"
+            (support if in_dining else against).append(exp)
+        return ("A cup next to a saucer is usually in the dining room", support, against)
 
     def save(self, path):
         Path(path).write_text(json.dumps({"events": self.events,

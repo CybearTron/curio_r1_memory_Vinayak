@@ -1,7 +1,39 @@
 {
   "demo": "8_consolidation",
   "input": "all prior experiences + current run",
-  "output": null,
-  "status": "not_implemented",
+  "output": [
+    {
+      "fact": "Seeing a fridge, stove or sink means that room is a kitchen (support 7, against 0; confidence (7+1)/(7+0+2))",
+      "location": null,
+      "source": "consolidation",
+      "observed_at": "2026-11-28",
+      "confidence": 0.89,
+      "status": "inferred",
+      "kind": "inferred",
+      "persistence": "persistent",
+      "supporting": [
+        "exp_002",
+        "exp_022"
+      ],
+      "counterexamples": []
+    },
+    {
+      "fact": "A cup next to a saucer is usually in the dining room (support 5, against 1; confidence (5+1)/(5+1+2))",
+      "location": null,
+      "source": "consolidation",
+      "observed_at": "2026-11-28",
+      "confidence": 0.75,
+      "status": "inferred",
+      "kind": "inferred",
+      "persistence": "persistent",
+      "supporting": [
+        "exp_003"
+      ],
+      "counterexamples": [
+        "exp_014"
+      ]
+    }
+  ],
+  "status": "ok",
   "note": ""
 }
