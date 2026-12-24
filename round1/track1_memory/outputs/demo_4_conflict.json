@@ -245,6 +245,22 @@
         },
         "newer": "current_run",
         "why_newer": "step:4 is from this run, which happens after the prior note was last seen (2026-11-28) in house_A"
+      },
+      {
+        "door": "door N of L1",
+        "prior": {
+          "id": "exp_010",
+          "environment": "house_B",
+          "says": "MOVE N -> success: The north door of the hallway was open on a later day.",
+          "last_seen": "2026-12-05"
+        },
+        "current_run": {
+          "source": "step:4",
+          "says": "door N of L1 is locked",
+          "status": "known"
+        },
+        "newer": "current_run",
+        "why_newer": "step:4 is from this run, which happens after the prior note was last seen (2026-12-05) in house_B"
       }
     ],
     "unknowns": [

@@ -15,6 +15,8 @@ MISSION_WORD_POINTS = 1  # each mission word both share (small words ignored)
 RETRIEVE_THRESHOLD = 5
 # Also drop a match whose only points come from the mission (room or object must match).
 REQUIRE_NON_MISSION_MATCH = True
+# get_context() checks this many retrieved experiences for conflicts ("prior" still shows the top 3).
+CONFLICT_CHECK_K = 10
 SMALL_WORDS = {"a", "an", "the", "to", "of", "in", "on", "at", "and", "or", "for", "from", "with"}
 
 
@@ -211,6 +213,9 @@ class Memory:
                      for key in ("location_type", "visible", "mission", "glimpses")
                      if key in current_observation}
         prior = self.retrieve(situation)
+        # Conflicts look deeper than the top 3, so a disagreeing note ranked 4th isn't missed.
+        # The threshold still applies inside retrieve().
+        conflict_pool = self.retrieve(situation, k=CONFLICT_CHECK_K)
 
         # current_run: everything believed about this room (doors with history, objects seen, glimpses).
         here = sorted((b for b in self.beliefs if b.location == room), key=lambda b: b.observed_at)
@@ -218,7 +223,7 @@ class Memory:
 
         return {"prior": [{"experience": exp, "score": score} for exp, score in prior],
                 "current_run": current_run,
-                "conflicts": self._conflicts(room, prior),
+                "conflicts": self._conflicts(room, conflict_pool),
                 "unknowns": self._unknowns(room, current_observation)}
 
     def _current_door(self, room, direction):

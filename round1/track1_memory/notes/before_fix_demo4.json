@@ -1,0 +1,276 @@
+{
+  "demo": "4_conflict",
+  "input": {
+    "id": "q3_conflict",
+    "situation": {
+      "location_type": "hallway",
+      "visible": [
+        "plant",
+        "doorway"
+      ],
+      "mission": "find cup"
+    },
+    "note": "Prior exp_001 says go north. The current-run example shows north from L1 failed (door_locked)."
+  },
+  "output": {
+    "prior": [
+      {
+        "experience": {
+          "id": "exp_001",
+          "environment": "house_A",
+          "situation": {
+            "location_type": "hallway",
+            "visible": [
+              "plant",
+              "doorway"
+            ],
+            "mission": "find cup"
+          },
+          "action": {
+            "action": "MOVE_TO_ADJACENT_LOCATION",
+            "direction": "N"
+          },
+          "outcome": "success",
+          "lesson": "Going north from the first hallway led to a second hallway with more rooms.",
+          "times_observed": 4,
+          "last_seen": "2026-11-28",
+          "tags": [
+            "hallway",
+            "route"
+          ]
+        },
+        "score": 9
+      },
+      {
+        "experience": {
+          "id": "exp_007",
+          "environment": "house_A",
+          "situation": {
+            "location_type": "hallway",
+            "visible": [
+              "doorway"
+            ],
+            "mission": "find cup"
+          },
+          "action": {
+            "action": "MOVE_TO_ADJACENT_LOCATION",
+            "direction": "E"
+          },
+          "outcome": "success",
+          "lesson": "East from the first hallway was the living room. From there, north reached the dining room.",
+          "times_observed": 2,
+          "last_seen": "2026-11-26",
+          "tags": [
+            "route",
+            "living_room"
+          ]
+        },
+        "score": 7
+      },
+      {
+        "experience": {
+          "id": "exp_009",
+          "environment": "house_B",
+          "situation": {
+            "location_type": "hallway",
+            "visible": [
+              "doorway"
+            ],
+            "mission": "find cup"
+          },
+          "action": {
+            "action": "MOVE_TO_ADJACENT_LOCATION",
+            "direction": "N"
+          },
+          "outcome": "failure",
+          "lesson": "The north door of the hallway was locked once.",
+          "times_observed": 1,
+          "last_seen": "2026-12-03",
+          "tags": [
+            "blocked",
+            "route",
+            "hallway"
+          ]
+        },
+        "score": 7
+      }
+    ],
+    "current_run": [
+      {
+        "fact": "green plant seen in L1",
+        "location": "L1",
+        "source": "step:3",
+        "observed_at": 3,
+        "confidence": 0.9,
+        "status": "known",
+        "kind": "observed",
+        "persistence": "temporary",
+        "supporting": [],
+        "counterexamples": []
+      },
+      {
+        "fact": "shoe_rack glimpsed through door S of L1",
+        "location": "L1",
+        "source": "step:3",
+        "observed_at": 3,
+        "confidence": 0.6,
+        "status": "known",
+        "kind": "observed",
+        "persistence": "temporary",
+        "supporting": [],
+        "counterexamples": []
+      },
+      {
+        "fact": "counter glimpsed through door E of L1",
+        "location": "L1",
+        "source": "step:3",
+        "observed_at": 3,
+        "confidence": 0.6,
+        "status": "known",
+        "kind": "observed",
+        "persistence": "temporary",
+        "supporting": [],
+        "counterexamples": []
+      },
+      {
+        "fact": "fridge glimpsed through door E of L1",
+        "location": "L1",
+        "source": "step:3",
+        "observed_at": 3,
+        "confidence": 0.6,
+        "status": "known",
+        "kind": "observed",
+        "persistence": "temporary",
+        "supporting": [],
+        "counterexamples": []
+      },
+      {
+        "fact": "sink glimpsed through door E of L1",
+        "location": "L1",
+        "source": "step:3",
+        "observed_at": 3,
+        "confidence": 0.6,
+        "status": "known",
+        "kind": "observed",
+        "persistence": "temporary",
+        "supporting": [],
+        "counterexamples": []
+      },
+      {
+        "fact": "sofa glimpsed through door W of L1",
+        "location": "L1",
+        "source": "step:3",
+        "observed_at": 3,
+        "confidence": 0.6,
+        "status": "known",
+        "kind": "observed",
+        "persistence": "temporary",
+        "supporting": [],
+        "counterexamples": []
+      },
+      {
+        "fact": "green plant seen in L1",
+        "location": "L1",
+        "source": "step:4",
+        "observed_at": 4,
+        "confidence": 0.9,
+        "status": "known",
+        "kind": "observed",
+        "persistence": "temporary",
+        "supporting": [],
+        "counterexamples": []
+      },
+      {
+        "fact": "door N of L1 is locked",
+        "location": "L1",
+        "source": "step:4",
+        "observed_at": 4,
+        "confidence": 1.0,
+        "status": "known",
+        "kind": "observed",
+        "persistence": "temporary",
+        "supporting": [],
+        "counterexamples": []
+      },
+      {
+        "fact": "green plant seen in L1",
+        "location": "L1",
+        "source": "step:5",
+        "observed_at": 5,
+        "confidence": 0.9,
+        "status": "known",
+        "kind": "observed",
+        "persistence": "temporary",
+        "supporting": [],
+        "counterexamples": []
+      },
+      {
+        "fact": "door W of L1 is open",
+        "location": "L1",
+        "source": "step:5",
+        "observed_at": 5,
+        "confidence": 1.0,
+        "status": "known",
+        "kind": "observed",
+        "persistence": "temporary",
+        "supporting": [],
+        "counterexamples": []
+      },
+      {
+        "fact": "plant seen in L1",
+        "location": "L1",
+        "source": "step:12",
+        "observed_at": 12,
+        "confidence": 0.9,
+        "status": "known",
+        "kind": "observed",
+        "persistence": "temporary",
+        "supporting": [],
+        "counterexamples": []
+      }
+    ],
+    "conflicts": [
+      {
+        "door": "door N of L1",
+        "prior": {
+          "id": "exp_001",
+          "environment": "house_A",
+          "says": "MOVE N -> success: Going north from the first hallway led to a second hallway with more rooms.",
+          "last_seen": "2026-11-28"
+        },
+        "current_run": {
+          "source": "step:4",
+          "says": "door N of L1 is locked",
+          "status": "known"
+        },
+        "newer": "current_run",
+        "why_newer": "step:4 is from this run, which happens after the prior note was last seen (2026-11-28) in house_A"
+      }
+    ],
+    "unknowns": [
+      {
+        "exit": "door E of L1",
+        "status": "unknown",
+        "note": "never tried from this room, so not known to be open or blocked",
+        "glimpsed": [
+          "counter",
+          "fridge",
+          "sink"
+        ],
+        "source": "step:3"
+      },
+      {
+        "exit": "door S of L1",
+        "status": "inferred",
+        "note": "probably leads back to L0: the robot entered L1 from L0 at step 2, but never tried this exit from L1",
+        "glimpsed": [
+          "shoe_rack"
+        ],
+        "source": "step:3",
+        "leads_to": "L0"
+      }
+    ]
+  },
+  "status": "ok",
+  "note": ""
+}
