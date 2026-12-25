@@ -35,8 +35,11 @@ Other moments where I corrected or steered the agent:
 
 One part you wrote or rewrote fully yourself, and why:
 
+I typed test_bathroom_nothing_relevant in tests/test_memory.py by hand, following the pattern of the q4 test, to check that the threshold also works for a room the guidebook has never seen (not just the garage)
+
 [fill in after writing it, e.g. one test scenario in tests/ typed by hand]
 
 If you used a mock instead of a real model (Decision track), say which behaviour you tested without one:
+
 
 Not applicable: Memory track, no language model is used.

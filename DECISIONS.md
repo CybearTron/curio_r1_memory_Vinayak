@@ -113,3 +113,9 @@
 - Chose: any note that saw a fridge, stove or sink without a confirmed kitchen counts against the lesson.
 - Why: a careful lesson should be easy to weaken. None exist in the current data.
 - Considered and rejected: ignoring unconfirmed sightings.
+
+## Threshold and mission-only rule are separate switches
+- Chose: RETRIEVE_THRESHOLD and REQUIRE_NON_MISSION_MATCH can each be switched off alone (fixed 26 Dec).
+- Why: before, switching the threshold off silently switched the rule off too (garage returned 3 junk
+  matches), so an ablation of one would really test both.
+- Considered and rejected: leaving them linked, because the ablation would be misleading.

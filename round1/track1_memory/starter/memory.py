@@ -94,11 +94,10 @@ class Memory:
             mission_score = MISSION_WORD_POINTS * len(words & mission_words(past.get("mission")))
             score = room_score + object_score + mission_score
 
-            if RETRIEVE_THRESHOLD is not None:
-                if score < RETRIEVE_THRESHOLD:
-                    continue
-                if REQUIRE_NON_MISSION_MATCH and room_score + object_score == 0:
-                    continue
+            if RETRIEVE_THRESHOLD is not None and score < RETRIEVE_THRESHOLD:
+                continue
+            if REQUIRE_NON_MISSION_MATCH and room_score + object_score == 0:
+                continue
             if score > 0:
                 results.append((exp, score))
 

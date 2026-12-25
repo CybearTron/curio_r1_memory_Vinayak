@@ -60,3 +60,12 @@
   - Agent flagged a possible false conflict from exp_012 (a sign mistake, not a door). Not tested yet.
 - Next:
   - tests/, metrics, ablation. Then writeup, README, recording, submit.
+
+  ## 2026-12-26
+- Did:
+  - Made the threshold and the mission-only rule independent switches. All 8 demos still ok.
+    Checked all 4 switch settings on q5 and q4: either safeguard alone keeps the garage empty;
+    only with both off does it return exp_001, exp_002, exp_003 (score 2 each).
+  - Agent said 4 days of work wasn't committed. Checked git log: everything up to Task 4 was committed
+    and pushed; only today's changes were unsaved.
+  - Wrote test_bathroom_nothing_relevant by hand following the q4 test. 6/6 tests pass
