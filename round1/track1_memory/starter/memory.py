@@ -15,6 +15,8 @@ MISSION_WORD_POINTS = 1  # each mission word both share (small words ignored)
 RETRIEVE_THRESHOLD = 5
 # Also drop a match whose only points come from the mission (room or object must match).
 REQUIRE_NON_MISSION_MATCH = True
+# Count objects glimpsed through doorways as seen when scoring retrieve(). Set False to ignore glimpses.
+COUNT_GLIMPSES = True
 # get_context() checks this many retrieved experiences for conflicts ("prior" still shows the top 3).
 CONFLICT_CHECK_K = 10
 SMALL_WORDS = {"a", "an", "the", "to", "of", "in", "on", "at", "and", "or", "for", "from", "with"}
@@ -50,10 +52,11 @@ def door_key(fact):
 
 
 def seen_objects(situation):
-    """Visible objects plus anything glimpsed through a doorway."""
+    """Visible objects plus anything glimpsed through a doorway (if COUNT_GLIMPSES is on)."""
     objects = set(situation.get("visible", []))
-    for glimpsed in situation.get("glimpses", {}).values():
-        objects.update(glimpsed)
+    if COUNT_GLIMPSES:
+        for glimpsed in situation.get("glimpses", {}).values():
+            objects.update(glimpsed)
     return objects
 
 

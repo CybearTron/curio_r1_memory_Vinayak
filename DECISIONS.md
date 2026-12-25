@@ -119,3 +119,41 @@
 - Why: before, switching the threshold off silently switched the rule off too (garage returned 3 junk
   matches), so an ablation of one would really test both.
 - Considered and rejected: leaving them linked, because the ablation would be misleading.
+
+## Retrieval metrics and ablation (tests/metrics.py)
+How it counts: "right first" = the answer-sheet note is ranked 1st; "in top 3" = it is anywhere in the
+top 3 (k=3); "nothing right" = a should-be-empty case returns []. Answer sheet: q1 -> exp_003,
+q2 -> exp_022, q3 -> exp_001, q4 -> exp_008; q5 (garage) and my bathroom/toothbrush case should be empty.
+Supplied cases are q1-q5; my own case is the bathroom. Run: `python tests/metrics.py`.
+
+| setting | supplied: right first | supplied: in top 3 | supplied: nothing right | own: right first | own: in top 3 | own: nothing right |
+|---|---|---|---|---|---|---|
+| normal | 4/4 | 4/4 | 1/1 | - | - | 1/1 |
+| threshold off | 4/4 | 4/4 | 1/1 | - | - | 1/1 |
+| mission-only rule off | 4/4 | 4/4 | 1/1 | - | - | 1/1 |
+| threshold AND mission-only rule off | 4/4 | 4/4 | 0/1 | - | - | 0/1 |
+| glimpses off | 3/4 | 3/4 | 1/1 | - | - | 1/1 |
+
+pytest (tests/, default settings): 6/6 passed.
+
+What the ablation shows:
+- Threshold off, or mission-only rule off, on its own: no change. Both only remove matches and never
+  re-order them, and the garage and bathroom share only "find cup" (best score 2), so either rule
+  alone blocks them.
+- Both off: the garage and bathroom each return exp_001, exp_002, exp_003 (all score 2, mission words only).
+- Glimpses off: q2 fails. Without the glimpsed fridge and stove, exp_022 scores 5 and ties with exp_001,
+  exp_007, exp_009, which come first in the file, so it drops out of the top 3 entirely.
+
+## Keep both filters, even though either one alone is enough today
+- Chose: keep RETRIEVE_THRESHOLD = 5 and REQUIRE_NON_MISSION_MATCH = True together.
+- Why: the ablation shows they back each other up: removing one changes nothing, removing both lets junk
+  through (0/1 on both empty cases). The rule also guards against a long mission scoring 5+ on words alone,
+  which the threshold can't stop.
+- Considered and rejected: dropping one as redundant, because it only looks redundant on this small data set.
+
+## Count glimpses as seen objects in retrieve()
+- Chose: COUNT_GLIMPSES = True (default).
+- Why: it is the only switch whose removal hurts ranking: q2 goes from right first to not in the top 3.
+  The kitchen cue is usually seen through a doorway, not inside the room.
+- Considered and rejected: scoring only what is visible in the room, because the robot would miss the
+  kitchen until it walked in, which is what the "avoid kitchen" mission forbids.
