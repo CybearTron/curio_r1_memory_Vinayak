@@ -69,3 +69,11 @@
   - Agent said 4 days of work wasn't committed. Checked git log: everything up to Task 4 was committed
     and pushed; only today's changes were unsaved.
   - Wrote test_bathroom_nothing_relevant by hand following the q4 test. 6/6 tests pass
+  - Agent wrote 5 tests (all pass); it proved the exp_010 regression test works by putting the old
+    bug back temporarily. I wrote test_bathroom_nothing_relevant by hand. 6/6 pass.
+  - Agent said 4 days of work wasn't committed; git log showed everything up to Task 4 was committed.
+  - metrics.py: 4/4 right first on supplied cases. Ablation: threshold off or mission rule off alone
+    changes nothing (they cover for each other); both off -> nothing cases 0/1 (garage returns junk);
+    glimpses off -> 3/4 (q2: exp_022 drops to 5 and falls out of the top 3).
+- Next:
+  - 27 Dec: writeup, README, SETUP, recording, logs check, fresh-clone test, submit.
