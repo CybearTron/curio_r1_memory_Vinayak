@@ -1,16 +1,3 @@
-# Decisions
-
-Copy this to `DECISIONS.md`. Add an entry for each important technical decision.
-
-## Example: how to rank prior examples (Memory)
-- Chose: a weighted overlap score on room type, visible objects and mission.
-- Why: easy to explain, and the threshold is easy to tune.
-- Considered and rejected: BM25, because 22 examples are too few to need it.
-
-## <your decision>
-- Chose:
-- Why:
-- Considered and rejected:
 
 ## How retrieve() ranks prior experiences
 - Chose: points for same room type (3), shared objects (2), shared mission words (1), plus a threshold.
@@ -58,3 +45,71 @@ Copy this to `DECISIONS.md`. Add an entry for each important technical decision.
 - Why: demo 2 must show the new observation. An event's "observed" list describes the
   starting room, so a step that only arrives in a room says nothing about what's in it.
 - Considered and rejected: returning only the step, because it can't show what was seen.
+
+## Failures stay in the results
+- Chose: notes with outcome "failure" are ranked like any other and keep their outcome.
+- Why: a failure is a warning (exp_013: a green cup on a shelf was a distractor).
+- Considered and rejected: returning only successes, because the robot would lose its warnings.
+
+## Equal scores keep file order
+- Chose: equal scores are not re-ordered; they keep the order of prior_experiences.json.
+- Why: simplest behaviour.
+- Known weakness: which tied note makes the top 3 depends on file order. This pushed exp_010 to rank 4.
+
+## Known limitation: one door, two names
+- Chose: keep doors keyed by room + direction, as the brief says.
+- Why: linking both sides of a door (N of L1 = S of L4) needs guessing which rooms connect.
+- Considered and rejected: linking them now. Result: in run 2 memory says S of L4 is open (step 8)
+  and N of L1 is locked (step 9), though they are the same door.
+
+## What counts as a conflict
+- Chose: a prior note that moved in direction X disagrees with this run's newest belief about door X of
+  the current room ("worked" vs "locked", either way round). Each conflict names the prior id, its house,
+  what it says, the diary step, what that says, and which is newer.
+- Why: the brief asks that someone can find the exact prior record and current failure that disagree.
+- Considered and rejected: a plain "memory conflict" message. A note that agrees (exp_009) is support.
+
+## Conflict checking looks wider than "prior"
+- Chose: conflicts are checked against up to 10 matches above the threshold (CONFLICT_CHECK_K = 10);
+  prior still shows the top 3.
+- Why: exp_010 tied at 7, ranked 4th, and a real conflict was missed (notes/before_fix_demo4.json).
+- Considered and rejected: showing 10 notes in prior, because the useful hints get harder to read.
+
+## Unknowns
+- Chose: untried exits = directions seen in glimpses (or the exits list) minus directions tried from this
+  room, each "unknown" with what was glimpsed. The exit opposite to how the robot entered is "inferred".
+- Why: an untried doorway is a question, not a wall.
+- Considered and rejected: treating untried exits as blocked.
+
+## What goes in current_run
+- Chose: beliefs about this room only, contradicted ones included, plus objects seen or glimpsed here.
+- Why: the decision-maker needs this room's facts and their history.
+- Considered and rejected: every belief from the run, because most of it is irrelevant here.
+
+## Lessons are found by scanning, not typed in
+- Chose: each lesson names only its cue (KITCHEN_CUES: fridge, stove, sink; or cup + saucer); supporting
+  notes and counterexamples are found by scanning prior_experiences.json.
+- Why: hand-picked ids would not generalise to new notes.
+- Considered and rejected: scanning lesson text, because "saucer" would also match exp_004's "no saucer".
+
+## Count times seen, not notes
+- Chose: support and counterexamples are counted with times_observed.
+- Why: a note seen 5 times is stronger evidence. Counting notes, the kitchen cue has only 2 and fails
+  min_support=3; counting times seen, it has 7.
+- Considered and rejected: counting notes.
+
+## "Mug" does not count as "cup"
+- Chose: exact labels only, so exp_019 (mug + saucer) is not support for the cup lesson.
+- Why: consistent with retrieve(), which also treats them as different words.
+- Known limitation: synonyms are missed.
+
+## Confidence formula for lessons
+- Chose: (support + 1) / (support + against + 2).
+- Why: starts at 0.5, moves toward the evidence, never reaches 1.0, and each counterexample pulls it down.
+  Kitchen: 8/9 = 0.89. Cup: 6/8 = 0.75 (6/7 = 0.86 without the exp_014 counterexample).
+- Considered and rejected: support / (support + against), because one note would give 100%.
+
+## Strict counterexamples for the kitchen cue
+- Chose: any note that saw a fridge, stove or sink without a confirmed kitchen counts against the lesson.
+- Why: a careful lesson should be easy to weaken. None exist in the current data.
+- Considered and rejected: ignoring unconfirmed sightings.

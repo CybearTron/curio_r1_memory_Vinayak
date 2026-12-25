@@ -1,7 +1,5 @@
 # Development log
 
-Copy this to `DEVLOG.md`. Write one dated entry for every day you work. A few lines is enough.
-
 ## 2026-12-21
 - Did: 
     - Read the task PDF and reading list. Picked Track 1 (Memory).
@@ -27,11 +25,38 @@ Copy this to `DEVLOG.md`. Write one dated entry for every day you work. A few li
     one failure (step 4), route L0 L1 L3 L5 L4 L7 L4.
   - Checked all 14 stored door beliefs against both diary files. Correct.
 - Broke / got stuck on:
-  - Agent added an unrequested rule (mission words alone can't match). Kept it, but asked for its own
-    on/off switch so the ablation tests one thing at a time.
+  - Agent added an unrequested rule (mission words alone can't match). Kept it. Known issue: switching the threshold off also switches this rule off (see DECISIONS.md).
   - Failure candidate #1: exp_019 says the detector called a cup a "mug". Exact word matching
     gives it no object points, so synonyms are missed.
   - Failure candidate #2: same physical door stored twice (S of L4 / N of L1). In run 2 memory
     holds 'open' and 'locked' for one door at once.
 - Next:
   - Task 3: get_context() and conflicts (demos 4 and 7). Then Task 4: consolidate() (demo 8).
+
+
+## 2026-12-24 (written up on 26 Dec)
+- Did:
+  - Task 3: asked the agent to explain the task before coding. It proposed 3 design choices
+    (what counts as a conflict, where untried exits come from, what goes in current_run).
+    I approved them and added: conflicts work both ways, each conflict shows the old note's house and
+    which evidence is newer, the exit the robot came in through is marked inferred (not known),
+    and current_run includes objects seen or glimpsed.
+  - Demos 4 and 7 ok. Demo 4: conflict exp_001 (N worked) vs step:4 (N of L1 locked); unknowns are
+    door E (glimpsed counter, fridge, sink) and door S (inferred, leads back to L0).
+    Demo 7: door N of L1 locked (2) -> open (6) -> locked (9), current = step 9; no crash when the
+    observation has only location_id.
+  - Asked the agent where its conflict check fails. It found exp_010 ("north door was open on a later
+    day") tied at score 7 but ranked 4th, so it was never checked. Saved the old output to
+    notes/before_fix_demo4.json, then fixed it: conflicts check up to 10 matches
+    (CONFLICT_CHECK_K = 10), prior still shows 3. Demo 4 now has two conflicts: exp_001 and exp_010.
+  - Task 4: asked for a plan first, then consolidate(). All 8 demos ok.
+    Kitchen cue: exp_002 (x3) + exp_022 (x4), no counterexamples, confidence 8/9 = 0.89.
+    Cup next to saucer in dining room: exp_003 (x5), counterexample exp_014 (x1), confidence 6/8 = 0.75.
+- Broke / got stuck on:
+  - Caught an agent mistake: its plan listed exp_019 as found by a scan needing both "cup" and "saucer"
+    in visible, but exp_019's visible is ["mug", "saucer"]. The agent admitted it had searched more
+    broadly and filtered by hand, treating mug as cup. I decided mug ≠ cup; final code runs the exact rule.
+  - Failure #3 (found and fixed): conflict check only looked at the top 3 (exp_010 case).
+  - Agent flagged a possible false conflict from exp_012 (a sign mistake, not a door). Not tested yet.
+- Next:
+  - tests/, metrics, ablation. Then writeup, README, recording, submit.
