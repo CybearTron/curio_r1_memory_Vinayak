@@ -10,8 +10,9 @@
   even when the room and objects are unrelated.
 - Considered and rejected: just raising the cut-off, because that would also drop good weak matches.
 
-## Known issue: threshold off also turns off the mission-only rule
-- Chose: leave it for now.
+## Known issue: threshold off also turns off the mission-only rule (FIXED 26 Dec)
+- Fixed on 26 Dec: the two switches are now independent. See "Keep both filters" below.
+- Chose (first, 23 Dec): leave it for now.
 - Why: REQUIRE_NON_MISSION_MATCH only runs when RETRIEVE_THRESHOLD is on. It only matters if
   the threshold is switched off.
 - Considered and rejected: fixing it now, because the threshold stays on for the demos.

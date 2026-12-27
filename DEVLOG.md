@@ -25,7 +25,7 @@
     one failure (step 4), route L0 L1 L3 L5 L4 L7 L4.
   - Checked all 14 stored door beliefs against both diary files. Correct.
 - Broke / got stuck on:
-  - Agent added an unrequested rule (mission words alone can't match). Kept it. Known issue: switching the threshold off also switches this rule off (see DECISIONS.md).
+  - Agent added an unrequested rule (mission words alone can't match). Kept it. Known issue: switching the threshold off also switches this rule off (see DECISIONS.md). Fixed 26 Dec.
   - Failure candidate #1: exp_019 says the detector called a cup a "mug". Exact word matching
     gives it no object points, so synonyms are missed.
   - Failure candidate #2: same physical door stored twice (S of L4 / N of L1). In run 2 memory
@@ -61,19 +61,30 @@
 - Next:
   - tests/, metrics, ablation. Then writeup, README, recording, submit.
 
-  ## 2026-12-26
+## 2026-12-26
 - Did:
   - Made the threshold and the mission-only rule independent switches. All 8 demos still ok.
     Checked all 4 switch settings on q5 and q4: either safeguard alone keeps the garage empty;
     only with both off does it return exp_001, exp_002, exp_003 (score 2 each).
   - Agent said 4 days of work wasn't committed. Checked git log: everything up to Task 4 was committed
     and pushed; only today's changes were unsaved.
-  - Wrote test_bathroom_nothing_relevant by hand following the q4 test. 6/6 tests pass
   - Agent wrote 5 tests (all pass); it proved the exp_010 regression test works by putting the old
-    bug back temporarily. I wrote test_bathroom_nothing_relevant by hand. 6/6 pass.
-  - Agent said 4 days of work wasn't committed; git log showed everything up to Task 4 was committed.
+    bug back temporarily. I wrote test_bathroom_nothing_relevant by hand, following the q4 test. 6/6 pass.
   - metrics.py: 4/4 right first on supplied cases. Ablation: threshold off or mission rule off alone
     changes nothing (they cover for each other); both off -> nothing cases 0/1 (garage returns junk);
     glimpses off -> 3/4 (q2: exp_022 drops to 5 and falls out of the top 3).
 - Next:
   - 27 Dec: writeup, README, SETUP, recording, logs check, fresh-clone test, submit.
+## 2026-12-27
+- Did:
+  - Agent drafted writeup.md (design, results, ablation, 4 failures, what next). I checked the
+    numbers against the demo, test and metrics output. Failure 3 (exp_012) uses a made-up input.
+  - Agent wrote agent/SETUP.md and a new README.md (track, Python version, install, run commands,
+    working directory, interface changes, what is incomplete).
+  - Found that I had committed an extra copy of the kit (Curio_Recruitment_Kit/, 55 files) by mistake.
+    Checked nothing uses it, then removed it with git rm. History still has it.
+  - Stopped tracking __pycache__ files; added pytest to requirements.txt.
+  - Filled in the model name in AI_USE.md, marked the old DECISIONS.md known issue as fixed.
+  - Tested the README commands in a fresh copy: 8/8 demos ok, 6/6 tests pass, metrics table prints.
+- Next:
+  - Record the screen video, add the link to README.md and agent/SETUP.md, final log export, commit, submit.
